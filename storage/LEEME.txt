@@ -1,0 +1,1 @@
+Se crea automáticamente el archivo correos.log aquí (solo con 'dev' => true).
