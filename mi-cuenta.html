@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi cuenta - FIT LIFE.GYM</title>
+
+    <link rel="stylesheet" href="assets/css/secciones.css">
+    <link rel="stylesheet" href="assets/css/miembro.css">
+
+    <script src="assets/js/api.js" defer></script>
+    <script src="assets/js/miembro.js" defer></script>
+</head>
+<body class="seccion miembro">
+
+<header class="barra">
+    <a class="logo" href="PAGINA%20WEB.html">FIT LIFE.GYM</a>
+    <div class="barra-acciones">
+        <a class="volver" href="PAGINA%20WEB.html">← Inicio</a>
+        <button type="button" class="boton-sec" id="salir">Cerrar sesión</button>
+    </div>
+</header>
+
+<main>
+    <div class="cabecera">
+        <span class="etiqueta">Mi cuenta</span>
+        <h1>Hola, <span class="acento" id="nombre">…</span></h1>
+        <p>Registra tus medidas, mira cómo evolucionas y ponte metas realistas.</p>
+    </div>
+
+    <div id="aviso" class="aviso" role="status" hidden></div>
+
+    <!-- Membresía -->
+    <section class="panel" id="resumen" aria-labelledby="t-membresia">
+        <h2 class="titulo-bloque" id="t-membresia">Mi membresía</h2>
+        <p id="membresia-texto">Cargando…</p>
+    </section>
+
+    <!-- Consentimiento: se muestra solo si todavía no lo ha aceptado -->
+    <section class="panel" id="consentimiento" aria-labelledby="t-consent" hidden>
+        <h2 class="titulo-bloque" id="t-consent">Autorización para guardar tus medidas</h2>
+        <p>
+            Para registrar tu peso y medidas necesitamos tu autorización expresa. Son datos personales
+            sensibles: solo tú y el personal autorizado del gimnasio podrán verlos, se usan únicamente para
+            mostrarte tu progreso, y puedes borrarlos por completo cuando quieras desde esta misma página.
+        </p>
+        <button type="button" class="boton-rojo" id="aceptar">Autorizo el uso de mis datos corporales</button>
+    </section>
+
+    <!-- Progreso: se muestra cuando ya hay consentimiento -->
+    <div id="progreso" hidden>
+
+        <section class="panel" aria-labelledby="t-registrar">
+            <h2 class="titulo-bloque" id="t-registrar">Registrar medidas</h2>
+            <form id="form-medidas" class="rejilla-form">
+                <label>Fecha
+                    <input type="date" id="m-fecha" required>
+                </label>
+                <label>Peso (kg)
+                    <input type="text" inputmode="decimal" id="m-peso" placeholder="Ej. 68,4">
+                </label>
+                <label>Cintura (cm)
+                    <input type="text" inputmode="decimal" id="m-cintura" placeholder="Ej. 82">
+                </label>
+                <label>Pecho (cm)
+                    <input type="text" inputmode="decimal" id="m-pecho" placeholder="Ej. 96">
+                </label>
+                <label>Brazo (cm)
+                    <input type="text" inputmode="decimal" id="m-brazo" placeholder="Ej. 29">
+                </label>
+                <label>Muslo (cm)
+                    <input type="text" inputmode="decimal" id="m-muslo" placeholder="Ej. 54">
+                </label>
+                <label class="ancho-completo">Nota (opcional)
+                    <input type="text" id="m-nota" maxlength="200" placeholder="Cómo te sentiste, qué cambió…">
+                </label>
+                <div class="ancho-completo">
+                    <button type="submit" class="boton-rojo">Guardar medidas</button>
+                    <small class="ayuda">Puedes llenar solo las medidas que quieras seguir.</small>
+                </div>
+            </form>
+        </section>
+
+        <section class="panel" aria-labelledby="t-evolucion">
+            <div class="encabezado-panel">
+                <h2 class="titulo-bloque" id="t-evolucion">Mi evolución</h2>
+                <label class="selector">Medida
+                    <select id="grafica-medida"></select>
+                </label>
+            </div>
+            <p id="grafica-vacia" class="sin-datos" hidden>Registra al menos dos medidas para ver tu gráfica.</p>
+            <svg id="grafica" class="grafica" viewBox="0 0 640 280" role="img" aria-label="Gráfica de evolución"></svg>
+            <ul class="estadisticas" id="estadisticas"></ul>
+        </section>
+
+        <section class="panel" aria-labelledby="t-metas">
+            <h2 class="titulo-bloque" id="t-metas">Mis metas</h2>
+            <div id="lista-metas"></div>
+
+            <form id="form-meta" class="rejilla-form form-meta">
+                <label>Medida
+                    <select id="meta-medida"></select>
+                </label>
+                <label>Objetivo
+                    <input type="text" inputmode="decimal" id="meta-objetivo" required placeholder="Ej. 64">
+                </label>
+                <label>Fecha límite (opcional)
+                    <input type="date" id="meta-fecha">
+                </label>
+                <div class="ancho-completo">
+                    <button type="submit" class="boton-rojo">Crear meta</button>
+                    <small class="ayuda">
+                        Elige metas graduales: un ritmo de 0,25 a 1 kg por semana suele ser más sostenible.
+                        Esta información no reemplaza la orientación de un profesional de la salud.
+                    </small>
+                </div>
+            </form>
+        </section>
+
+        <section class="panel" aria-labelledby="t-historial">
+            <h2 class="titulo-bloque" id="t-historial">Historial</h2>
+            <div class="tabla-wrap">
+                <table class="tabla-horarios">
+                    <thead>
+                        <tr>
+                            <th scope="col">Fecha</th><th scope="col">Peso</th><th scope="col">Cintura</th>
+                            <th scope="col">Pecho</th><th scope="col">Brazo</th><th scope="col">Muslo</th>
+                            <th scope="col">Nota</th><th scope="col"><span class="solo-lectores">Acciones</span></th>
+                        </tr>
+                    </thead>
+                    <tbody id="historial"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="panel" aria-labelledby="t-datos">
+            <h2 class="titulo-bloque" id="t-datos">Mis datos</h2>
+            <p>Si ya no quieres que guardemos tus medidas, puedes eliminarlas todas y retirar tu autorización.</p>
+            <button type="button" class="boton-peligro" id="borrar-datos">Borrar todos mis datos corporales</button>
+        </section>
+    </div>
+</main>
+
+<footer class="pie"><p>© 2026 FIT LIFE.GYM | Todos los derechos reservados.</p></footer>
+</body>
+</html>

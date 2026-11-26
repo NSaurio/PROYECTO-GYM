@@ -1,0 +1,82 @@
+/* miembro.css — zona del miembro (mi-cuenta.html). Se carga después de secciones.css. */
+
+[hidden] { display: none !important; }
+
+.miembro main { display: grid; gap: 22px; align-content: start; }
+.miembro .cabecera { margin-bottom: 6px; }
+.miembro .panel { padding: 28px; }
+
+.barra-acciones { display: flex; align-items: center; gap: 16px; }
+
+.boton-sec, .boton-peligro {
+    background: transparent; color: #ddd; border: 1px solid #333; border-radius: 8px;
+    padding: 9px 16px; font: inherit; font-weight: 600; cursor: pointer;
+}
+.boton-sec:hover { background: #1a1a1a; }
+.boton-peligro { color: #ff7b7b; border-color: #5a2323; }
+.boton-peligro:hover { background: #2a1111; }
+.miembro .boton-rojo { border: 0; cursor: pointer; font: inherit; font-weight: 700; }
+
+.aviso { padding: 13px 16px; border-radius: 10px; border: 1px solid; }
+.aviso-ok { background: #0f2a1f; border-color: #1d6b4a; color: #9ff0c9; }
+.aviso-error { background: #2c1212; border-color: #7a2323; color: #ffb3b3; }
+.aviso-info { background: #2e2310; border-color: #7a5a16; color: #ffd98a; }
+
+/* Formularios */
+.rejilla-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px; align-items: end; }
+.rejilla-form label, .selector { display: grid; gap: 6px; font-weight: 600; font-size: .9rem; }
+.ancho-completo { grid-column: 1 / -1; }
+.miembro input, .miembro select {
+    background: #0f0f0f; color: #f1f1f1; border: 1px solid #2f2f2f; border-radius: 8px;
+    padding: 10px 12px; font: inherit; width: 100%;
+}
+.miembro input:focus-visible, .miembro select:focus-visible, .miembro button:focus-visible {
+    outline: 2px solid #ff2d2d; outline-offset: 2px;
+}
+.ayuda { display: block; margin-top: 8px; color: #8a8a8a; font-weight: 400; }
+.form-meta { margin-top: 26px; padding-top: 22px; border-top: 1px solid #252525; }
+
+.encabezado-panel { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+.encabezado-panel .titulo-bloque { margin: 0; }
+.selector { min-width: 170px; }
+
+/* Membresía */
+.dias { font-weight: 700; }
+.dias.poco { color: #ffc766; }
+.dias.ok { color: #6fe0b0; }
+
+/* Gráfica */
+.grafica { width: 100%; height: auto; display: block; }
+.g-eje { stroke: #2a2a2a; stroke-width: 1; }
+.g-texto { fill: #8a8a8a; font-size: 11px; font-family: inherit; }
+.g-linea { fill: none; stroke: #ff2d2d; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.g-punto { fill: #0b0b0b; stroke: #ff2d2d; stroke-width: 2; }
+.g-meta { stroke: #6fe0b0; stroke-width: 1.5; stroke-dasharray: 6 5; }
+.g-meta-texto { fill: #6fe0b0; font-size: 11px; font-family: inherit; }
+.estadisticas { list-style: none; margin: 18px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 28px; }
+.estadisticas li { display: grid; gap: 2px; }
+.estadisticas .valor { font-size: 1.3rem; font-weight: 800; }
+.estadisticas .etq { color: #8a8a8a; font-size: .82rem; }
+.sin-datos { color: #8a8a8a; }
+
+/* Metas */
+.meta { padding: 16px 0; border-bottom: 1px solid #252525; display: grid; gap: 8px; }
+.meta:first-child { padding-top: 0; }
+.meta-cabecera { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.meta-titulo { font-weight: 700; }
+.barra-progreso { height: 10px; background: #1f1f1f; border-radius: 999px; overflow: hidden; }
+.barra-progreso > span { display: block; height: 100%; background: linear-gradient(90deg, #c40000, #ff2d2d); border-radius: 999px; }
+.meta.lograda .barra-progreso > span { background: #3ecf8e; }
+.meta.abandonada { opacity: .6; }
+.meta-detalle { color: #9a9a9a; font-size: .88rem; }
+.insignia-estado { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; padding: 3px 9px; border-radius: 999px; background: #2a2a2a; color: #ddd; }
+.insignia-estado.lograda { background: #0f2a1f; color: #6fe0b0; }
+.btn-texto { background: none; border: 0; color: #ff7b7b; font: inherit; cursor: pointer; padding: 0; }
+.btn-texto:hover { text-decoration: underline; }
+
+.solo-lectores { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (max-width: 600px) {
+    .miembro .panel { padding: 20px 16px; }
+    .barra-acciones { gap: 10px; }
+}
