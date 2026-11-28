@@ -1,0 +1,149 @@
+/* admin.css — panel administrativo FIT LIFE.GYM (misma marca: rojo y negro) */
+:root {
+    --rojo: #ff2d2d;
+    --rojo-oscuro: #c40000;
+    --fondo: #0b0b0b;
+    --panel: #151515;
+    --panel-2: #1c1c1c;
+    --borde: #2a2a2a;
+    --texto: #f1f1f1;
+    --texto-2: #a8a8a8;
+    --ok: #3ecf8e;
+    --aviso: #ffb020;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0; min-height: 100vh; background: var(--fondo); color: var(--texto);
+    font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 15px; line-height: 1.45;
+}
+
+a { color: inherit; }
+h1 { font-size: 1.6rem; margin: 0; }
+h2 { font-size: 1.05rem; margin: 0 0 14px; }
+
+/* ---------- Estructura ---------- */
+.con-menu { display: grid; grid-template-columns: 240px 1fr; }
+.menu {
+    background: #000; border-right: 1px solid var(--borde); padding: 20px 14px;
+    position: sticky; top: 0; height: 100vh; overflow-y: auto;
+}
+.marca { display: block; font-weight: 800; letter-spacing: 2px; font-size: 1.2rem; color: var(--rojo); text-decoration: none; margin-bottom: 18px; padding: 0 8px; }
+.marca span { color: var(--texto); }
+.menu nav a {
+    display: block; padding: 9px 10px; border-radius: 8px; text-decoration: none; color: var(--texto-2); margin-bottom: 2px;
+}
+.menu nav a:hover { background: var(--panel-2); color: var(--texto); }
+.menu nav a.activo { background: var(--rojo); color: #fff; font-weight: 600; }
+.grupo { margin: 18px 10px 6px; font-size: .72rem; text-transform: uppercase; letter-spacing: 2px; color: #6d6d6d; }
+
+.contenido { min-width: 0; }
+.barra {
+    display: flex; align-items: center; justify-content: flex-end; gap: 14px; padding: 12px 28px;
+    border-bottom: 1px solid var(--borde); background: #0f0f0f; position: sticky; top: 0; z-index: 5;
+}
+.barra .usuario { color: var(--texto-2); font-size: .9rem; margin-right: auto; }
+.barra form { margin: 0; }
+.menu-toggle { display: none; background: none; border: 1px solid var(--borde); color: var(--texto); border-radius: 8px; padding: 6px 10px; font-size: 1.1rem; cursor: pointer; }
+
+main { padding: 28px; max-width: 1400px; }
+main.solo { max-width: none; min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+
+.encabezado { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+
+/* ---------- Botones y enlaces ---------- */
+.btn {
+    display: inline-block; background: var(--rojo); color: #fff; border: 1px solid var(--rojo); border-radius: 8px;
+    padding: 9px 16px; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer;
+}
+.btn:hover { background: var(--rojo-oscuro); border-color: var(--rojo-oscuro); }
+.btn-sec { background: transparent; color: var(--texto); border-color: var(--borde); }
+.btn-sec:hover { background: var(--panel-2); border-color: #444; }
+.btn:focus-visible, .enlace:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: 2px solid var(--rojo); outline-offset: 2px;
+}
+.enlace { background: none; border: 0; color: #ff7b7b; padding: 0; font: inherit; cursor: pointer; text-decoration: none; }
+.enlace:hover { text-decoration: underline; }
+.peligro { color: #ff5a5a; }
+
+/* ---------- Avisos ---------- */
+.aviso { padding: 12px 16px; border-radius: 8px; margin-bottom: 18px; border: 1px solid; }
+.aviso-ok { background: #0f2a1f; border-color: #1d6b4a; color: #9ff0c9; }
+.aviso-error { background: #2c1212; border-color: #7a2323; color: #ffb3b3; }
+
+/* ---------- Tarjetas del panel ---------- */
+.tarjetas { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 22px; }
+.tarjeta { background: var(--panel); border: 1px solid var(--borde); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 4px; }
+.tarjeta .num { font-size: 1.7rem; font-weight: 800; }
+.tarjeta .etq { color: var(--texto-2); font-size: .85rem; }
+.tarjeta.alerta .num { color: var(--aviso); }
+
+.dos-columnas { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; margin-bottom: 18px; }
+.panel { background: var(--panel); border: 1px solid var(--borde); border-radius: 12px; padding: 18px; }
+
+/* ---------- Tablas ---------- */
+.tabla-wrap { overflow-x: auto; background: var(--panel); border: 1px solid var(--borde); border-radius: 12px; }
+.panel .tabla-wrap { border: 0; background: none; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--borde); white-space: nowrap; }
+th { font-size: .78rem; text-transform: uppercase; letter-spacing: 1px; color: var(--texto-2); background: var(--panel-2); }
+th a.orden { text-decoration: none; }
+th a.orden:hover { color: var(--texto); }
+tbody tr:hover { background: #1a1a1a; }
+tbody tr:last-child td { border-bottom: 0; }
+td.acciones, th.acciones { text-align: right; }
+.vacio-tabla { text-align: center; color: var(--texto-2); padding: 26px; }
+.vacio { color: #666; }
+.en-linea { display: inline; margin: 0 0 0 12px; }
+
+.badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: .78rem; font-weight: 600; background: #2a2a2a; color: #ddd; }
+.badge-si, .badge-activa, .badge-pagado, .badge-operativo, .badge-asistio { background: #0f2a1f; color: #6fe0b0; }
+.badge-no, .badge-cancelada, .badge-rechazado, .badge-fuera_servicio, .badge-no_asistio { background: #2c1212; color: #ff9a9a; }
+.badge-vencida, .badge-pendiente, .badge-mantenimiento, .badge-reservada { background: #2e2310; color: #ffc766; }
+.badge-lograda { background: #0f2a1f; color: #6fe0b0; }
+.badge-abandonada { background: #2c1212; color: #ff9a9a; }
+.badge-admin { background: #3a1010; color: #ff9a9a; }
+
+/* ---------- Filtros y paginación ---------- */
+.filtros { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
+.filtros input[type="search"] { min-width: 220px; }
+.paginacion { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; margin-top: 14px; color: var(--texto-2); }
+
+/* ---------- Formularios ---------- */
+input, select, textarea {
+    background: #0f0f0f; color: var(--texto); border: 1px solid var(--borde); border-radius: 8px;
+    padding: 9px 12px; font: inherit; max-width: 100%;
+}
+.formulario { background: var(--panel); border: 1px solid var(--borde); border-radius: 12px; padding: 24px; max-width: 640px; }
+.campo { margin-bottom: 18px; }
+.campo label { display: block; font-weight: 600; margin-bottom: 6px; }
+.campo input:not([type="checkbox"]), .campo select, .campo textarea { width: 100%; }
+.campo .check { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.campo .check input { width: 18px; height: 18px; }
+.req { color: var(--rojo); }
+.ayuda { display: block; margin-top: 5px; color: var(--texto-2); }
+.error-campo { display: block; margin-top: 5px; color: #ff8a8a; }
+.campo-error input, .campo-error select, .campo-error textarea { border-color: #a33; }
+.botones { display: flex; gap: 10px; margin-top: 8px; }
+
+/* ---------- Login y error ---------- */
+.login { background: var(--panel); border: 1px solid var(--borde); border-radius: 14px; padding: 32px; width: 100%; max-width: 380px; }
+.login h1 { text-align: center; color: var(--rojo); letter-spacing: 2px; }
+.login h1 span { color: var(--texto); }
+.login .sub { text-align: center; color: var(--texto-2); margin: 4px 0 22px; }
+.login .btn { width: 100%; }
+.error-pagina { text-align: center; max-width: 560px; }
+.error-pagina .codigo { font-size: 4rem; font-weight: 800; color: var(--rojo); margin: 0; }
+.detalle { text-align: left; overflow: auto; background: #0f0f0f; border: 1px solid var(--borde); padding: 12px; border-radius: 8px; font-size: .8rem; }
+
+/* ---------- Móvil ---------- */
+@media (max-width: 860px) {
+    .con-menu { display: block; }
+    .menu { position: fixed; inset: 0 auto 0 0; width: 250px; z-index: 20; transform: translateX(-100%); transition: transform .2s; }
+    .menu.abierto { transform: none; }
+    .menu-toggle { display: inline-block; margin-right: auto; }
+    main { padding: 18px; }
+    .barra { padding: 10px 16px; }
+    .barra .usuario { display: none; }
+}

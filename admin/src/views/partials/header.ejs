@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><%= locals.titulo ? titulo + ' · ' : '' %>FIT LIFE.GYM Admin</title>
+    <link rel="stylesheet" href="/static/css/admin.css">
+    <script src="/static/js/admin.js" defer></script>
+</head>
+<body class="<%= locals.admin ? 'con-menu' : 'sin-menu' %>">
+<% if (locals.admin) { %>
+    <aside class="menu" id="menu">
+        <a class="marca" href="/">FIT LIFE<span>.GYM</span></a>
+        <nav aria-label="Principal">
+            <a href="/" class="<%= locals.activo === 'dashboard' ? 'activo' : '' %>"><span aria-hidden="true">📊</span> Panel</a>
+            <% (locals.menu || []).forEach(function (grupo) { %>
+                <p class="grupo"><%= grupo.nombre %></p>
+                <% grupo.items.forEach(function (it) { %>
+                    <a href="/<%= it.ruta %>" class="<%= locals.activo === it.ruta ? 'activo' : '' %>"><span aria-hidden="true"><%= it.icono %></span> <%= it.titulo %></a>
+                <% }) %>
+            <% }) %>
+        </nav>
+    </aside>
+    <div class="contenido">
+        <header class="barra">
+            <button type="button" class="menu-toggle" aria-controls="menu" aria-expanded="false" aria-label="Abrir menú">☰</button>
+            <span class="usuario"><%= admin.nombre %> · <%= admin.correo %></span>
+            <form method="post" action="/logout">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button class="btn btn-sec" type="submit">Cerrar sesión</button>
+            </form>
+        </header>
+        <main>
+<% } else { %>
+        <main class="solo">
+<% } %>
+<% if (locals.flash) { %>
+            <div class="aviso aviso-<%= flash.tipo %>" role="status"><%= flash.texto %></div>
+<% } %>

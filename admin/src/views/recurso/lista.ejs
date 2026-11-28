@@ -1,0 +1,86 @@
+<%
+    // Construye la URL actual conservando búsqueda, filtros, orden y página.
+    function url(extra) {
+        var p = { q: q, orden: datos.orden, dir: datos.dir, pagina: datos.pagina };
+        (recurso.lista.filtros || []).forEach(function (f) { p[f.nombre] = filtros[f.nombre]; });
+        Object.assign(p, extra);
+        var partes = Object.keys(p)
+            .filter(function (k) { return p[k] !== '' && p[k] !== undefined && p[k] !== null; })
+            .map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(p[k]); });
+        return '/' + recurso.ruta + (partes.length ? '?' + partes.join('&') : '');
+    }
+    var hayAcciones = recurso.permite.editar || recurso.permite.eliminar;
+    var hayFiltros = q || Object.keys(filtros).some(function (k) { return filtros[k]; });
+%>
+<%- include('../partials/header') %>
+
+<div class="encabezado">
+    <h1><%= recurso.titulo %></h1>
+    <% if (recurso.permite.crear) { %>
+        <a class="btn" href="/<%= recurso.ruta %>/nuevo">+ Nuevo <%= recurso.singular %></a>
+    <% } %>
+</div>
+
+<form class="filtros" method="get" action="/<%= recurso.ruta %>">
+    <input type="search" name="q" value="<%= q %>" placeholder="Buscar…" maxlength="100" aria-label="Buscar">
+    <% (recurso.lista.filtros || []).forEach(function (f) { %>
+        <select name="<%= f.nombre %>" aria-label="<%= f.etiqueta %>">
+            <option value=""><%= f.etiqueta %>: todos</option>
+            <% f.opciones.forEach(function (o) { %>
+                <option value="<%= o.valor %>" <%= String(filtros[f.nombre]) === String(o.valor) ? 'selected' : '' %>><%= o.etiqueta %></option>
+            <% }) %>
+        </select>
+    <% }) %>
+    <button class="btn btn-sec" type="submit">Filtrar</button>
+    <% if (hayFiltros) { %><a class="enlace" href="/<%= recurso.ruta %>">Limpiar</a><% } %>
+</form>
+
+<div class="tabla-wrap">
+    <table>
+        <thead>
+            <tr>
+                <% recurso.lista.columnas.forEach(function (col) { %>
+                    <th scope="col">
+                        <% if (col.orden) { var asc = datos.orden === col.clave && datos.dir === 'asc'; %>
+                            <a class="orden" href="<%= url({ orden: col.clave, dir: asc ? 'desc' : 'asc', pagina: 1 }) %>"><%= col.titulo %><% if (datos.orden === col.clave) { %> <%= datos.dir === 'asc' ? '▲' : '▼' %><% } %></a>
+                        <% } else { %><%= col.titulo %><% } %>
+                    </th>
+                <% }) %>
+                <% if (hayAcciones) { %><th scope="col" class="acciones">Acciones</th><% } %>
+            </tr>
+        </thead>
+        <tbody>
+            <% if (!datos.filas.length) { %>
+                <tr><td colspan="<%= recurso.lista.columnas.length + (hayAcciones ? 1 : 0) %>" class="vacio-tabla">No hay registros.</td></tr>
+            <% } %>
+            <% datos.filas.forEach(function (fila) { %>
+                <tr>
+                    <% recurso.lista.columnas.forEach(function (col) { %>
+                        <td><%- fmt.celda(fila[col.clave], col.formato) %></td>
+                    <% }) %>
+                    <% if (hayAcciones) { %>
+                        <td class="acciones">
+                            <% if (recurso.permite.editar) { %>
+                                <a class="enlace" href="/<%= recurso.ruta %>/<%= fila.id %>/editar">Editar</a>
+                            <% } %>
+                            <% if (recurso.permite.eliminar) { %>
+                                <form class="en-linea" method="post" action="/<%= recurso.ruta %>/<%= fila.id %>/eliminar" data-confirm="¿Eliminar este registro? Esta acción no se puede deshacer.">
+                                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                    <button type="submit" class="enlace peligro">Eliminar</button>
+                                </form>
+                            <% } %>
+                        </td>
+                    <% } %>
+                </tr>
+            <% }) %>
+        </tbody>
+    </table>
+</div>
+
+<nav class="paginacion" aria-label="Paginación">
+    <span><%= datos.total %> registro(s) · Página <%= datos.pagina %> de <%= datos.paginas %></span>
+    <% if (datos.pagina > 1) { %><a class="enlace" href="<%= url({ pagina: datos.pagina - 1 }) %>">← Anterior</a><% } %>
+    <% if (datos.pagina < datos.paginas) { %><a class="enlace" href="<%= url({ pagina: datos.pagina + 1 }) %>">Siguiente →</a><% } %>
+</nav>
+
+<%- include('../partials/footer') %>

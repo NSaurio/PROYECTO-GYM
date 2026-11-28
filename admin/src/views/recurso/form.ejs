@@ -1,0 +1,64 @@
+<%- include('../partials/header') %>
+
+<div class="encabezado">
+    <h1><%= modo === 'crear' ? 'Nuevo ' + recurso.singular : 'Editar ' + recurso.singular %></h1>
+</div>
+
+<% if (errores._general) { %>
+    <div class="aviso aviso-error" role="alert"><%= errores._general %></div>
+<% } %>
+
+<form class="formulario" method="post" action="<%= modo === 'crear' ? '/' + recurso.ruta : '/' + recurso.ruta + '/' + id %>">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+    <% recurso.campos.forEach(function (c) {
+        var v = valores[c.nombre];
+        if (v === undefined || v === null) v = '';
+        var err = errores[c.nombre];
+        var obligatorio = c.requerido !== false && c.tipo !== 'bool';
+        var tiposInput = { texto: 'text', email: 'email', telefono: 'tel', entero: 'number', decimal: 'text',
+                           fecha: 'date', hora: 'time', fechahora: 'datetime-local' };
+    %>
+        <div class="campo<%= err ? ' campo-error' : '' %>">
+            <% if (c.tipo === 'bool') { %>
+                <label class="check">
+                    <input type="checkbox" name="<%= c.nombre %>" value="1" <%= (String(v) === '1' || String(v) === 'on') ? 'checked' : '' %>>
+                    <%= c.etiqueta %>
+                </label>
+
+            <% } else { %>
+                <label for="f_<%= c.nombre %>"><%= c.etiqueta %><% if (obligatorio) { %> <span class="req" aria-hidden="true">*</span><% } %></label>
+
+                <% if (c.tipo === 'textarea') { %>
+                    <textarea id="f_<%= c.nombre %>" name="<%= c.nombre %>" rows="3" maxlength="<%= c.max || 1000 %>" <%= obligatorio ? 'required' : '' %>><%= v %></textarea>
+
+                <% } else if (c.tipo === 'enum' || c.tipo === 'select') { %>
+                    <select id="f_<%= c.nombre %>" name="<%= c.nombre %>" <%= obligatorio ? 'required' : '' %>>
+                        <option value=""><%= obligatorio ? '— Selecciona —' : '— Ninguno —' %></option>
+                        <% (opciones[c.nombre] || []).forEach(function (o) { %>
+                            <option value="<%= o.valor %>" <%= String(v) === String(o.valor) ? 'selected' : '' %>><%= o.etiqueta %></option>
+                        <% }) %>
+                    </select>
+
+                <% } else { %>
+                    <input id="f_<%= c.nombre %>" name="<%= c.nombre %>" type="<%= tiposInput[c.tipo] || 'text' %>" value="<%= v %>"
+                           <% if (c.tipo === 'decimal') { %>inputmode="decimal"<% } %>
+                           <% if (c.tipo === 'entero' && c.min !== undefined) { %>min="<%= c.min %>"<% } %>
+                           <% if (c.tipo === 'entero' && c.max !== undefined) { %>max="<%= c.max %>"<% } %>
+                           <% if (c.tipo === 'texto' || c.tipo === 'email' || c.tipo === 'telefono') { %>maxlength="<%= c.max || 150 %>"<% } %>
+                           <%= obligatorio ? 'required' : '' %>>
+                <% } %>
+            <% } %>
+
+            <% if (c.ayuda) { %><small class="ayuda"><%= c.ayuda %></small><% } %>
+            <% if (err) { %><small class="error-campo" role="alert"><%= err %></small><% } %>
+        </div>
+    <% }) %>
+
+    <div class="botones">
+        <button class="btn" type="submit">Guardar</button>
+        <a class="btn btn-sec" href="/<%= recurso.ruta %>">Cancelar</a>
+    </div>
+</form>
+
+<%- include('../partials/footer') %>

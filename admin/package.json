@@ -1,0 +1,25 @@
+{
+  "name": "fitlife-admin",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Panel administrativo de FIT LIFE.GYM (Node.js + Express + MySQL)",
+  "main": "src/server.js",
+  "engines": { "node": ">=18.11" },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "crear-admin": "node scripts/crear-admin.js",
+    "seed-demo": "node scripts/crear-demo.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.5",
+    "ejs": "^3.1.10",
+    "express": "^4.19.2",
+    "express-mysql-session": "^3.0.3",
+    "express-session": "^1.18.0",
+    "helmet": "^7.1.0",
+    "mysql2": "^3.9.7"
+  }
+}

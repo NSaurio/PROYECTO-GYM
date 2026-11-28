@@ -1,0 +1,9 @@
+<%- include('partials/header') %>
+<section class="error-pagina">
+    <p class="codigo"><%= estado %></p>
+    <h1><%= estado === 404 ? 'No encontrado' : 'Algo salió mal' %></h1>
+    <p><%= mensaje %></p>
+    <% if (detalle) { %><pre class="detalle"><%= detalle %></pre><% } %>
+    <p><a class="btn" href="/">Volver al panel</a></p>
+</section>
+<%- include('partials/footer') %>

@@ -1,0 +1,60 @@
+<%- include('partials/header') %>
+<div class="encabezado"><h1>Panel</h1></div>
+
+<section class="tarjetas" aria-label="Resumen">
+    <article class="tarjeta"><span class="num"><%= datos.miembrosActivos %></span><span class="etq">Miembros activos</span></article>
+    <article class="tarjeta"><span class="num"><%= datos.membresiasActivas %></span><span class="etq">Membresías activas</span></article>
+    <article class="tarjeta"><span class="num"><%- fmt.celda(datos.ingresosMes, 'dinero') %></span><span class="etq">Ingresos del mes</span></article>
+    <article class="tarjeta"><span class="num"><%= datos.reservasProximas %></span><span class="etq">Reservas próximos 7 días</span></article>
+    <article class="tarjeta"><span class="num"><%= datos.asistenciasHoy %></span><span class="etq">Asistencias hoy</span></article>
+    <article class="tarjeta <%= datos.equiposConProblemas ? 'alerta' : '' %>"><span class="num"><%= datos.equiposConProblemas %></span><span class="etq">Equipos con novedad</span></article>
+</section>
+
+<div class="dos-columnas">
+    <section class="panel">
+        <h2>Membresías por vencer (7 días)</h2>
+        <div class="tabla-wrap"><table>
+            <thead><tr><th scope="col">Miembro</th><th scope="col">Plan</th><th scope="col">Vence</th></tr></thead>
+            <tbody>
+                <% if (!datos.porVencer.length) { %><tr><td colspan="3" class="vacio-tabla">Ninguna por ahora.</td></tr><% } %>
+                <% datos.porVencer.forEach(function (f) { %>
+                    <tr><td><%= f.usuario %></td><td><%= f.plan %></td><td><%- fmt.celda(f.fecha_fin, 'fecha') %></td></tr>
+                <% }) %>
+            </tbody>
+        </table></div>
+        <p><a class="enlace" href="/membresias">Ver todas las membresías →</a></p>
+    </section>
+
+    <section class="panel">
+        <h2>Últimos pagos</h2>
+        <div class="tabla-wrap"><table>
+            <thead><tr><th scope="col">Miembro</th><th scope="col">Monto</th><th scope="col">Estado</th><th scope="col">Fecha</th></tr></thead>
+            <tbody>
+                <% if (!datos.ultimosPagos.length) { %><tr><td colspan="4" class="vacio-tabla">Sin pagos.</td></tr><% } %>
+                <% datos.ultimosPagos.forEach(function (f) { %>
+                    <tr>
+                        <td><%= f.usuario %></td>
+                        <td><%- fmt.celda(f.monto, 'dinero') %></td>
+                        <td><%- fmt.celda(f.estado, 'estado') %></td>
+                        <td><%- fmt.celda(f.fecha_pago, 'fecha') %></td>
+                    </tr>
+                <% }) %>
+            </tbody>
+        </table></div>
+        <p><a class="enlace" href="/pagos">Ver todos los pagos →</a></p>
+    </section>
+</div>
+
+<section class="panel">
+    <h2>Últimos miembros registrados</h2>
+    <div class="tabla-wrap"><table>
+        <thead><tr><th scope="col">Nombre</th><th scope="col">Correo</th><th scope="col">Registro</th></tr></thead>
+        <tbody>
+            <% if (!datos.ultimosMiembros.length) { %><tr><td colspan="3" class="vacio-tabla">Sin miembros.</td></tr><% } %>
+            <% datos.ultimosMiembros.forEach(function (f) { %>
+                <tr><td><%= f.nombre %></td><td><%= f.correo %></td><td><%- fmt.celda(f.creado_en, 'fecha') %></td></tr>
+            <% }) %>
+        </tbody>
+    </table></div>
+</section>
+<%- include('partials/footer') %>
