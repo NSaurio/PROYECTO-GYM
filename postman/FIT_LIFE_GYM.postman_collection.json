@@ -1,0 +1,5402 @@
+{
+  "info": {
+    "name": "FIT LIFE.GYM - API REST & JWT (40s)",
+    "description": "Colección completa de Postman para FIT LIFE.GYM (Backend PHP + Panel API Node.js).\n\nIncluye:\n- Todas las rutas públicas, de miembros (PHP) y administrativas CRUD (Node.js).\n- Autenticación JWT (HS256) con expiración de 40 segundos.\n- Guardado y envío automático de tokens Bearer tras el login.\n- Renovación automática de token al expirar (>40s) en los scripts Pre-request.\n- Pruebas de errores 400, 401 Unauthorized, 403 Forbidden, 404, 405, 409 y 422.\n\nVariables configuradas con cuentas demo no personales (ejecutar `npm run seed-demo` en `admin/`).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "php_base_url",
+      "value": "http://localhost/PROYECTO/api",
+      "type": "string"
+    },
+    {
+      "key": "admin_base_url",
+      "value": "http://localhost:3000/api",
+      "type": "string"
+    },
+    {
+      "key": "admin_email",
+      "value": "admin.demo@fitlife.example",
+      "type": "string"
+    },
+    {
+      "key": "admin_password",
+      "value": "AdminFitLife2026!",
+      "type": "string"
+    },
+    {
+      "key": "member_email",
+      "value": "miembro.demo@fitlife.example",
+      "type": "string"
+    },
+    {
+      "key": "member_password",
+      "value": "MiembroFitLife2026!",
+      "type": "string"
+    },
+    {
+      "key": "token_miembro",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "token_miembro_exp",
+      "value": "0",
+      "type": "string"
+    },
+    {
+      "key": "token_admin",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "token_admin_exp",
+      "value": "0",
+      "type": "string"
+    },
+    {
+      "key": "token_miembro_node",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "token_miembro_node_exp",
+      "value": "0",
+      "type": "string"
+    },
+    {
+      "key": "temp_member_email",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "medida_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "meta_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "usuario_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "entrenador_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "plan_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "membresia_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "pago_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "clase_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "horario_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "horario_dia_fecha",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "reserva_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "asistencia_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "equipo_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "hoy",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "fecha_futura",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01. Autenticación y Sesión (PHP API)",
+      "description": "Endpoints públicos de diagnóstico, registro, login JWT (40s), verificación (/me.php), recuperación de contraseña y logout en PHP.",
+      "item": [
+        {
+          "name": "GET Diagnóstico API y Base de Datos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{php_base_url}}/diagnostico.php",
+              "host": [
+                "{{php_base_url}}"
+              ],
+              "path": [
+                "diagnostico.php"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "pm.test(\"Conexión MySQL activa y tablas presentes\", () => {",
+                  "    const res = pm.response.json();",
+                  "    pm.expect(res.conexion).to.eql(true);",
+                  "    pm.expect(res.tablas_faltantes).to.be.an(\"array\").that.is.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Registrar Miembro Demo (201 o 409 si ya existe)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{php_base_url}}/register.php",
+              "host": [
+                "{{php_base_url}}"
+              ],
+              "path": [
+                "register.php"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Miembro Demo FitLife\",\n  \"pais\": \"Colombia\",\n  \"ciudad\": \"Bogotá\",\n  \"telefono\": \"+57 3000000000\",\n  \"correo\": \"{{member_email}}\",\n  \"password\": \"{{member_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Crea el miembro demo (201) o confirma que ya existe (409)\", () => {",
+                  "    pm.expect([201, 409]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Registro Nuevo Miembro Dinámico (201 Created)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{php_base_url}}/register.php",
+              "host": [
+                "{{php_base_url}}"
+              ],
+              "path": [
+                "register.php"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Usuario Prueba Postman\",\n  \"pais\": \"Colombia\",\n  \"ciudad\": \"Medellín\",\n  \"telefono\": \"+57 3112223344\",\n  \"correo\": \"{{temp_member_email}}\",\n  \"password\": \"{{member_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"temp_member_email\", `prueba.${Date.now()}@fitlife.example`);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 201\", () => {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "pm.test(\"Respuesta ok = true\", () => {",
+                  "    pm.expect(pm.response.json().ok).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Registro Inválido - Contraseña Débil (422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{php_base_url}}/register.php",
+              "host": [
+                "{{php_base_url}}"
+              ],
+              "path": [
+                "register.php"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Usuario Inválido\",\n  \"pais\": \"Colombia\",\n  \"ciudad\": \"Bogotá\",\n  \"telefono\": \"+57 3001112233\",\n  \"correo\": \"invalido.clave@fitlife.example\",\n  \"password\": \"123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 422\", () => {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "pm.test(\"Rechaza contraseña débil con ok=false\", () => {",
+                  "    const res = pm.response.json();",
+                  "    pm.expect(res.ok).to.eql(false);",
+                  "    pm.expect(res.message).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Registro Duplicado (409 Conflict)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{php_base_url}}/register.php",
+              "host": [
+                "{{php_base_url}}"
+              ],
+              "path": [
+                "register.php"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Miembro Duplicado\",\n  \"pais\": \"Colombia\",\n  \"ciudad\": \"Bogotá\",\n  \"telefono\": \"+57 3000000000\",\n  \"correo\": \"{{member_email}}\",\n  \"password\": \"{{member_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 409\", () => {",
+                  "    pm.response.to.have.status(409);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "pm.test(\"Devuelve 409 Conflict por correo duplicado\", () => {",
+                  "    pm.expect(pm.response.json().ok).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Login Miembro - Genera JWT 40s (200 OK)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{php_base_url}}/login.php",
+              "host": [
+                "{{php_base_url}}"
+              ],
+              "path": [
+                "login.php"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"{{member_email}}\",\n  \"password\": \"{{member_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "const res = pm.response.json();",
+                  "pm.test(\"Genera JWT con expiración de 40 segundos\", () => {",
+                  "    pm.expect(res.ok).to.eql(true);",
+                  "    pm.expect(res.token).to.be.a(\"string\").and.not.be.empty;",
+                  "    pm.expect(res.token.split(\".\").length).to.eql(3);",
+                  "    pm.expect(res.expires_in).to.eql(40);",
+                  "});",
+                  "if (res.token) {",
+                  "    pm.collectionVariables.set(\"token_miembro\", res.token);",
+                  "    pm.collectionVariables.set(\"token_miembro_exp\", String(res.exp || (Math.floor(Date.now() / 1000) + 40)));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Login Credenciales Incorrectas (401 Unauthorized)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{php_base_url}}/login.php",
+              "host": [
+                "{{php_base_url}}"
+              ],
+              "path": [
+                "login.php"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"inexistente.prueba@fitlife.example\",\n  \"password\": \"ClaveIncorrecta99!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 401\", () => {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "pm.test(\"Devuelve 401 Unauthorized\", () => {",
+                  "    const res = pm.response.json();",
+                  "    pm.expect(res.ok).to.eql(false);",
+                  "    pm.expect(res.error).to.eql(\"Unauthorized\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Verificar Token Actual (/me.php)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{php_base_url}}/me.php",
+              "host": [
+                "{{php_base_url}}"
+              ],
+              "path": [
+                "me.php"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_miembro}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Renueva automáticamente el JWT de miembro si no existe o si ya expiró (límite 40s)",
+                  "const token = pm.collectionVariables.get(\"token_miembro\");",
+                  "const exp = Number(pm.collectionVariables.get(\"token_miembro_exp\") || 0);",
+                  "const ahora = Math.floor(Date.now() / 1000);",
+                  "if (!token || ahora >= exp - 2) {",
+                  "    const baseUrl = pm.collectionVariables.get(\"php_base_url\");",
+                  "    const correo = pm.collectionVariables.get(\"member_email\");",
+                  "    const password = pm.collectionVariables.get(\"member_password\");",
+                  "    pm.sendRequest({",
+                  "        url: `${baseUrl}/login.php`,",
+                  "        method: \"POST\",",
+                  "        header: { \"Content-Type\": \"application/json\" },",
+                  "        body: { mode: \"raw\", raw: JSON.stringify({ correo, password }) }",
+                  "    }, (err, res) => {",
+                  "        if (!err && res.code === 200) {",
+                  "            const data = res.json();",
+                  "            if (data && data.token) {",
+                  "                pm.collectionVariables.set(\"token_miembro\", data.token);",
+                  "                pm.collectionVariables.set(\"token_miembro_exp\", String(data.exp || (Math.floor(Date.now() / 1000) + 40)));",
+                  "            }",
+                  "        }",
+                  "    });",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "pm.test(\"Valida sesión JWT activa\", () => {",
+                  "    const res = pm.response.json();",
+                  "    pm.expect(res.autenticado).to.eql(true);",
+                  "    pm.expect(res.metodo).to.eql(\"jwt\");",
+                  "    pm.expect(res.segundos_restantes).to.be.above(0);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Solicitar Recuperación de Contraseña (200 OK)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{php_base_url}}/password-reset/request.php",
+              "host": [
+                "{{php_base_url}}"
+              ],
+              "path": [
+                "password-reset",
+                "request.php"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"{{member_email}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "pm.test(\"Solicitud procesada\", () => pm.expect(pm.response.json().ok).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Confirmar Recuperación - Token Inválido (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{php_base_url}}/password-reset/confirm.php",
+              "host": [
+                "{{php_base_url}}"
+              ],
+              "path": [
+                "password-reset",
+                "confirm.php"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n  \"password\": \"{{member_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 400\", () => {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "pm.test(\"Rechaza token de recuperación inválido\", () => pm.expect(pm.response.json().ok).to.eql(false));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Cerrar Sesión (/logout.php)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{php_base_url}}/logout.php",
+              "host": [
+                "{{php_base_url}}"
+              ],
+              "path": [
+                "logout.php"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "pm.test(\"Logout exitoso\", () => pm.expect(pm.response.json().ok).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02. Catálogo Público (PHP API)",
+      "description": "Endpoints públicos de consulta de planes y horarios de clases.",
+      "item": [
+        {
+          "name": "GET Listar Planes Públicos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{php_base_url}}/publico/planes.php",
+              "host": [
+                "{{php_base_url}}"
+              ],
+              "path": [
+                "publico",
+                "planes.php"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "pm.test(\"Retorna lista de planes activos\", () => {",
+                  "    const res = pm.response.json();",
+                  "    pm.expect(res.ok).to.eql(true);",
+                  "    pm.expect(res.planes).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Listar Horarios de Clases Públicos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{php_base_url}}/publico/horarios.php",
+              "host": [
+                "{{php_base_url}}"
+              ],
+              "path": [
+                "publico",
+                "horarios.php"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "pm.test(\"Retorna lista de horarios activos\", () => {",
+                  "    const res = pm.response.json();",
+                  "    pm.expect(res.ok).to.eql(true);",
+                  "    pm.expect(res.horarios).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Método No Permitido en Planes Públicos (405)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{php_base_url}}/publico/planes.php",
+              "host": [
+                "{{php_base_url}}"
+              ],
+              "path": [
+                "publico",
+                "planes.php"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 405\", () => {",
+                  "    pm.response.to.have.status(405);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "pm.test(\"Devuelve 405 Method Not Allowed\", () => {",
+                  "    pm.expect(pm.response.json().ok).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03. Miembro - Perfil, Medidas y Metas (PHP API - JWT)",
+      "description": "Rutas protegidas del miembro con renovación automática de JWT (40s) en Pre-request.",
+      "item": [
+        {
+          "name": "GET Perfil y Membresía del Miembro",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{php_base_url}}/miembro/perfil.php",
+              "host": [
+                "{{php_base_url}}"
+              ],
+              "path": [
+                "miembro",
+                "perfil.php"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_miembro}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "pm.test(\"Retorna perfil autenticado\", () => {",
+                  "    const res = pm.response.json();",
+                  "    pm.expect(res.ok).to.eql(true);",
+                  "    pm.expect(res.usuario).to.have.property(\"correo\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Borrar Datos / Retirar Consentimiento (Prepara prueba 403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{php_base_url}}/miembro/borrar-datos.php",
+              "host": [
+                "{{php_base_url}}"
+              ],
+              "path": [
+                "miembro",
+                "borrar-datos.php"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_miembro}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"confirmar\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "pm.test(\"Consentimiento retirado y datos borrados\", () => pm.expect(pm.response.json().ok).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Medidas Sin Consentimiento (403 Forbidden)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{php_base_url}}/miembro/medidas.php",
+              "host": [
+                "{{php_base_url}}"
+              ],
+              "path": [
+                "miembro",
+                "medidas.php"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_miembro}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 403\", () => {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "pm.test(\"Bloquea acceso sin consentimiento corporal con 403 Forbidden\", () => {",
+                  "    const res = pm.response.json();",
+                  "    pm.expect(res.ok).to.eql(false);",
+                  "    pm.expect(res.error).to.eql(\"Forbidden\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Consentimiento Sin Aceptar (422 Unprocessable)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{php_base_url}}/miembro/consentimiento.php",
+              "host": [
+                "{{php_base_url}}"
+              ],
+              "path": [
+                "miembro",
+                "consentimiento.php"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_miembro}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"aceptar\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 422\", () => {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Aceptar Consentimiento Corporal (200 OK)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{php_base_url}}/miembro/consentimiento.php",
+              "host": [
+                "{{php_base_url}}"
+              ],
+              "path": [
+                "miembro",
+                "consentimiento.php"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_miembro}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"aceptar\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "pm.test(\"Consentimiento aceptado\", () => pm.expect(pm.response.json().ok).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Registrar Medida Corporal (201 Created)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{php_base_url}}/miembro/medidas.php",
+              "host": [
+                "{{php_base_url}}"
+              ],
+              "path": [
+                "miembro",
+                "medidas.php"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_miembro}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fecha\": \"{{hoy}}\",\n  \"peso_kg\": 72.5,\n  \"cintura_cm\": 82,\n  \"pecho_cm\": 98,\n  \"brazo_cm\": 32.5,\n  \"muslo_cm\": 56,\n  \"nota\": \"Registro de prueba Postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"hoy\", new Date().toISOString().slice(0, 10));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 201\", () => {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "const res = pm.response.json();",
+                  "pm.test(\"Medida creada con ID\", () => {",
+                  "    pm.expect(res.ok).to.eql(true);",
+                  "    pm.expect(res.id).to.be.a(\"number\");",
+                  "});",
+                  "if (res.id) pm.collectionVariables.set(\"medida_id\", String(res.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Medida Inválida - Fecha Futura (422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{php_base_url}}/miembro/medidas.php",
+              "host": [
+                "{{php_base_url}}"
+              ],
+              "path": [
+                "miembro",
+                "medidas.php"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_miembro}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fecha\": \"2099-12-31\",\n  \"peso_kg\": 70\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 422\", () => {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Listar Medidas Corporales",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{php_base_url}}/miembro/medidas.php",
+              "host": [
+                "{{php_base_url}}"
+              ],
+              "path": [
+                "miembro",
+                "medidas.php"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_miembro}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "pm.test(\"Lista de medidas devuelta\", () => {",
+                  "    const res = pm.response.json();",
+                  "    pm.expect(res.medidas).to.be.an(\"array\").that.is.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Crear Meta Saludable (201 Created)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{php_base_url}}/miembro/metas.php",
+              "host": [
+                "{{php_base_url}}"
+              ],
+              "path": [
+                "miembro",
+                "metas.php"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_miembro}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"medida\": \"peso_kg\",\n  \"valor_objetivo\": 69,\n  \"fecha_limite\": \"{{fecha_futura}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const f = new Date(Date.now() + 60 * 86400000).toISOString().slice(0, 10);",
+                  "pm.collectionVariables.set(\"fecha_futura\", f);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 201\", () => {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "pm.test(\"Meta creada\", () => pm.expect(pm.response.json().ok).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Meta Inválida - Peso Extremo (422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{php_base_url}}/miembro/metas.php",
+              "host": [
+                "{{php_base_url}}"
+              ],
+              "path": [
+                "miembro",
+                "metas.php"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_miembro}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"medida\": \"peso_kg\",\n  \"valor_objetivo\": 25,\n  \"fecha_limite\": \"{{fecha_futura}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 422\", () => {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Listar Metas y Progreso",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{php_base_url}}/miembro/metas.php",
+              "host": [
+                "{{php_base_url}}"
+              ],
+              "path": [
+                "miembro",
+                "metas.php"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_miembro}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "const res = pm.response.json();",
+                  "pm.test(\"Lista de metas devuelta\", () => {",
+                  "    pm.expect(res.metas).to.be.an(\"array\").that.is.not.empty;",
+                  "});",
+                  "if (res.metas && res.metas.length) pm.collectionVariables.set(\"meta_id\", String(res.metas[0].id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Cambiar Estado de Meta (abandonada)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{php_base_url}}/miembro/meta-estado.php",
+              "host": [
+                "{{php_base_url}}"
+              ],
+              "path": [
+                "miembro",
+                "meta-estado.php"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_miembro}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"{{meta_id}}\",\n  \"estado\": \"abandonada\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "pm.test(\"Estado de meta actualizado\", () => pm.expect(pm.response.json().ok).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Eliminar Medida Corporal (200 OK)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{php_base_url}}/miembro/medida-eliminar.php",
+              "host": [
+                "{{php_base_url}}"
+              ],
+              "path": [
+                "miembro",
+                "medida-eliminar.php"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_miembro}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"{{medida_id}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "pm.test(\"Medida eliminada\", () => pm.expect(pm.response.json().ok).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Eliminar Medida Inexistente (404 Not Found)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{php_base_url}}/miembro/medida-eliminar.php",
+              "host": [
+                "{{php_base_url}}"
+              ],
+              "path": [
+                "miembro",
+                "medida-eliminar.php"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_miembro}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 9999999\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 404\", () => {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Renueva automáticamente el JWT de miembro si no existe o si ya expiró (límite 40s)",
+              "const token = pm.collectionVariables.get(\"token_miembro\");",
+              "const exp = Number(pm.collectionVariables.get(\"token_miembro_exp\") || 0);",
+              "const ahora = Math.floor(Date.now() / 1000);",
+              "if (!token || ahora >= exp - 2) {",
+              "    const baseUrl = pm.collectionVariables.get(\"php_base_url\");",
+              "    const correo = pm.collectionVariables.get(\"member_email\");",
+              "    const password = pm.collectionVariables.get(\"member_password\");",
+              "    pm.sendRequest({",
+              "        url: `${baseUrl}/login.php`,",
+              "        method: \"POST\",",
+              "        header: { \"Content-Type\": \"application/json\" },",
+              "        body: { mode: \"raw\", raw: JSON.stringify({ correo, password }) }",
+              "    }, (err, res) => {",
+              "        if (!err && res.code === 200) {",
+              "            const data = res.json();",
+              "            if (data && data.token) {",
+              "                pm.collectionVariables.set(\"token_miembro\", data.token);",
+              "                pm.collectionVariables.set(\"token_miembro_exp\", String(data.exp || (Math.floor(Date.now() / 1000) + 40)));",
+              "            }",
+              "        }",
+              "    });",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04. Autenticación Admin y Dashboard (Node API - JWT 40s)",
+      "description": "Autenticación JWT (40s) y resumen del panel administrativo en Node.js (puerto 3000).",
+      "item": [
+        {
+          "name": "GET Healthcheck Admin API",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{admin_base_url}}/health",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "pm.test(\"Servicio activo y JWT configurado a 40s\", () => {",
+                  "    const res = pm.response.json();",
+                  "    pm.expect(res.ok).to.eql(true);",
+                  "    pm.expect(res.jwt_expiracion_seg).to.eql(40);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Login Admin - Genera JWT 40s (200 OK)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{admin_base_url}}/auth/login",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"{{admin_email}}\",\n  \"password\": \"{{admin_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "const res = pm.response.json();",
+                  "pm.test(\"Genera token_admin con expiración 40s y rol admin\", () => {",
+                  "    pm.expect(res.ok).to.eql(true);",
+                  "    pm.expect(res.token).to.be.a(\"string\").and.not.be.empty;",
+                  "    pm.expect(res.expires_in).to.eql(40);",
+                  "    pm.expect(res.usuario.rol).to.eql(\"admin\");",
+                  "});",
+                  "if (res.token) {",
+                  "    pm.collectionVariables.set(\"token_admin\", res.token);",
+                  "    pm.collectionVariables.set(\"token_admin_exp\", String(res.exp || (Math.floor(Date.now() / 1000) + 40)));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Login Miembro en Admin API (para probar 403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{admin_base_url}}/auth/login",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"{{member_email}}\",\n  \"password\": \"{{member_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "const res = pm.response.json();",
+                  "pm.test(\"Genera token de miembro para pruebas de autorización 403\", () => {",
+                  "    pm.expect(res.token).to.be.a(\"string\");",
+                  "    pm.expect(res.usuario.rol).to.eql(\"miembro\");",
+                  "});",
+                  "if (res.token) {",
+                  "    pm.collectionVariables.set(\"token_miembro_node\", res.token);",
+                  "    pm.collectionVariables.set(\"token_miembro_node_exp\", String(res.exp || (Math.floor(Date.now() / 1000) + 40)));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Login Inválido (401 Unauthorized)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{admin_base_url}}/auth/login",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"inexistente.admin@fitlife.example\",\n  \"password\": \"ClaveIncorrecta99!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 401\", () => {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "pm.test(\"Devuelve 401 Unauthorized\", () => pm.expect(pm.response.json().error).to.eql(\"Unauthorized\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Verificar Token Admin (/auth/me)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{admin_base_url}}/auth/me",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Renueva automáticamente el JWT de admin si no existe o si ya expiró (límite 40s)",
+                  "const token = pm.collectionVariables.get(\"token_admin\");",
+                  "const exp = Number(pm.collectionVariables.get(\"token_admin_exp\") || 0);",
+                  "const ahora = Math.floor(Date.now() / 1000);",
+                  "if (!token || ahora >= exp - 2) {",
+                  "    const baseUrl = pm.collectionVariables.get(\"admin_base_url\");",
+                  "    const correo = pm.collectionVariables.get(\"admin_email\");",
+                  "    const password = pm.collectionVariables.get(\"admin_password\");",
+                  "    pm.sendRequest({",
+                  "        url: `${baseUrl}/auth/login`,",
+                  "        method: \"POST\",",
+                  "        header: { \"Content-Type\": \"application/json\" },",
+                  "        body: { mode: \"raw\", raw: JSON.stringify({ correo, password }) }",
+                  "    }, (err, res) => {",
+                  "        if (!err && res.code === 200) {",
+                  "            const data = res.json();",
+                  "            if (data && data.token) {",
+                  "                pm.collectionVariables.set(\"token_admin\", data.token);",
+                  "                pm.collectionVariables.set(\"token_admin_exp\", String(data.exp || (Math.floor(Date.now() / 1000) + 40)));",
+                  "            }",
+                  "        }",
+                  "    });",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "pm.test(\"Token admin vigente\", () => {",
+                  "    const res = pm.response.json();",
+                  "    pm.expect(res.autenticado).to.eql(true);",
+                  "    pm.expect(res.usuario.rol).to.eql(\"admin\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Resumen Dashboard Admin",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{admin_base_url}}/dashboard",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "dashboard"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Renueva automáticamente el JWT de admin si no existe o si ya expiró (límite 40s)",
+                  "const token = pm.collectionVariables.get(\"token_admin\");",
+                  "const exp = Number(pm.collectionVariables.get(\"token_admin_exp\") || 0);",
+                  "const ahora = Math.floor(Date.now() / 1000);",
+                  "if (!token || ahora >= exp - 2) {",
+                  "    const baseUrl = pm.collectionVariables.get(\"admin_base_url\");",
+                  "    const correo = pm.collectionVariables.get(\"admin_email\");",
+                  "    const password = pm.collectionVariables.get(\"admin_password\");",
+                  "    pm.sendRequest({",
+                  "        url: `${baseUrl}/auth/login`,",
+                  "        method: \"POST\",",
+                  "        header: { \"Content-Type\": \"application/json\" },",
+                  "        body: { mode: \"raw\", raw: JSON.stringify({ correo, password }) }",
+                  "    }, (err, res) => {",
+                  "        if (!err && res.code === 200) {",
+                  "            const data = res.json();",
+                  "            if (data && data.token) {",
+                  "                pm.collectionVariables.set(\"token_admin\", data.token);",
+                  "                pm.collectionVariables.set(\"token_admin_exp\", String(data.exp || (Math.floor(Date.now() / 1000) + 40)));",
+                  "            }",
+                  "        }",
+                  "    });",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "pm.test(\"Retorna métricas del gimnasio\", () => {",
+                  "    const res = pm.response.json();",
+                  "    pm.expect(res.data).to.have.property(\"miembrosActivos\");",
+                  "    pm.expect(res.data).to.have.property(\"membresiasActivas\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05. Usuarios (Admin API)",
+      "description": "Gestión de usuarios (consulta y edición). Crear/eliminar está restringido (403).",
+      "item": [
+        {
+          "name": "GET Listar Usuarios (miembros)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{admin_base_url}}/usuarios?rol=miembro",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "usuarios"
+              ],
+              "query": [
+                {
+                  "key": "rol",
+                  "value": "miembro"
+                }
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "const res = pm.response.json();",
+                  "pm.test(\"Retorna usuarios\", () => pm.expect(res.filas).to.be.an(\"array\").that.is.not.empty);",
+                  "if (res.filas && res.filas.length) {",
+                  "    const miembro = res.filas.find((u) => u.correo === pm.collectionVariables.get(\"member_email\")) || res.filas[0];",
+                  "    pm.collectionVariables.set(\"usuario_id\", String(miembro.id));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Obtener Usuario por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{admin_base_url}}/usuarios/{{usuario_id}}",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{usuario_id}}"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "pm.test(\"Retorna detalle de usuario\", () => pm.expect(pm.response.json().data).to.have.property(\"correo\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT Actualizar Ciudad de Usuario",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{admin_base_url}}/usuarios/{{usuario_id}}",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{usuario_id}}"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Miembro Demo FitLife\",\n  \"correo\": \"{{member_email}}\",\n  \"telefono\": \"+57 3000000000\",\n  \"pais\": \"Colombia\",\n  \"ciudad\": \"Bogotá D.C.\",\n  \"rol\": \"miembro\",\n  \"activo\": \"1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "pm.test(\"Usuario actualizado\", () => pm.expect(pm.response.json().ok).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Crear Usuario Directo Prohibido (403 Forbidden)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{admin_base_url}}/usuarios",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Bloqueado\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 403\", () => {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE Eliminar Usuario Prohibido (403 Forbidden)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{admin_base_url}}/usuarios/{{usuario_id}}",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{usuario_id}}"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 403\", () => {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Renueva automáticamente el JWT de admin si no existe o si ya expiró (límite 40s)",
+              "const token = pm.collectionVariables.get(\"token_admin\");",
+              "const exp = Number(pm.collectionVariables.get(\"token_admin_exp\") || 0);",
+              "const ahora = Math.floor(Date.now() / 1000);",
+              "if (!token || ahora >= exp - 2) {",
+              "    const baseUrl = pm.collectionVariables.get(\"admin_base_url\");",
+              "    const correo = pm.collectionVariables.get(\"admin_email\");",
+              "    const password = pm.collectionVariables.get(\"admin_password\");",
+              "    pm.sendRequest({",
+              "        url: `${baseUrl}/auth/login`,",
+              "        method: \"POST\",",
+              "        header: { \"Content-Type\": \"application/json\" },",
+              "        body: { mode: \"raw\", raw: JSON.stringify({ correo, password }) }",
+              "    }, (err, res) => {",
+              "        if (!err && res.code === 200) {",
+              "            const data = res.json();",
+              "            if (data && data.token) {",
+              "                pm.collectionVariables.set(\"token_admin\", data.token);",
+              "                pm.collectionVariables.set(\"token_admin_exp\", String(data.exp || (Math.floor(Date.now() / 1000) + 40)));",
+              "            }",
+              "        }",
+              "    });",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06. Planes y Membresías (Admin API)",
+      "description": "CRUD completo de planes del gimnasio y membresías de miembros.",
+      "item": [
+        {
+          "name": "GET Listar Planes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{admin_base_url}}/planes",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "planes"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "pm.test(\"Retorna listado de planes\", () => pm.expect(pm.response.json().filas).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Crear Plan (201 Created)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{admin_base_url}}/planes",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "planes"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Plan Postman {{$timestamp}}\",\n  \"descripcion\": \"Plan de prueba automatizada\",\n  \"precio_mensual\": \"135000\",\n  \"duracion_dias\": \"30\",\n  \"activo\": \"1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"hoy\", new Date().toISOString().slice(0, 10));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 201\", () => {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "const res = pm.response.json();",
+                  "pm.test(\"Plan creado\", () => pm.expect(res.id).to.be.a(\"number\"));",
+                  "if (res.id) pm.collectionVariables.set(\"plan_id\", String(res.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Plan Inválido - Precio Negativo (422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{admin_base_url}}/planes",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "planes"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Plan Invalido\",\n  \"precio_mensual\": \"-5000\",\n  \"duracion_dias\": \"30\",\n  \"activo\": \"1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 422\", () => {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Obtener Plan por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{admin_base_url}}/planes/{{plan_id}}",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "planes",
+                "{{plan_id}}"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT Actualizar Plan (200 OK)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{admin_base_url}}/planes/{{plan_id}}",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "planes",
+                "{{plan_id}}"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Plan Postman Actualizado {{$timestamp}}\",\n  \"descripcion\": \"Descripción actualizada\",\n  \"precio_mensual\": \"140000\",\n  \"duracion_dias\": \"45\",\n  \"activo\": \"1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Listar Membresías",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{admin_base_url}}/membresias",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "membresias"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Crear Membresía (201 Created)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{admin_base_url}}/membresias",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "membresias"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario_id\": \"{{usuario_id}}\",\n  \"plan_id\": \"{{plan_id}}\",\n  \"fecha_inicio\": \"{{hoy}}\",\n  \"fecha_fin\": \"\",\n  \"estado\": \"activa\",\n  \"precio_pagado\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 201\", () => {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "const res = pm.response.json();",
+                  "if (res.id) pm.collectionVariables.set(\"membresia_id\", String(res.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT Actualizar Membresía",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{admin_base_url}}/membresias/{{membresia_id}}",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "membresias",
+                "{{membresia_id}}"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario_id\": \"{{usuario_id}}\",\n  \"plan_id\": \"{{plan_id}}\",\n  \"fecha_inicio\": \"{{hoy}}\",\n  \"fecha_fin\": \"\",\n  \"estado\": \"cancelada\",\n  \"precio_pagado\": \"140000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE Eliminar Membresía (200 OK)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{admin_base_url}}/membresias/{{membresia_id}}",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "membresias",
+                "{{membresia_id}}"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE Eliminar Plan (200 OK)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{admin_base_url}}/planes/{{plan_id}}",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "planes",
+                "{{plan_id}}"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Renueva automáticamente el JWT de admin si no existe o si ya expiró (límite 40s)",
+              "const token = pm.collectionVariables.get(\"token_admin\");",
+              "const exp = Number(pm.collectionVariables.get(\"token_admin_exp\") || 0);",
+              "const ahora = Math.floor(Date.now() / 1000);",
+              "if (!token || ahora >= exp - 2) {",
+              "    const baseUrl = pm.collectionVariables.get(\"admin_base_url\");",
+              "    const correo = pm.collectionVariables.get(\"admin_email\");",
+              "    const password = pm.collectionVariables.get(\"admin_password\");",
+              "    pm.sendRequest({",
+              "        url: `${baseUrl}/auth/login`,",
+              "        method: \"POST\",",
+              "        header: { \"Content-Type\": \"application/json\" },",
+              "        body: { mode: \"raw\", raw: JSON.stringify({ correo, password }) }",
+              "    }, (err, res) => {",
+              "        if (!err && res.code === 200) {",
+              "            const data = res.json();",
+              "            if (data && data.token) {",
+              "                pm.collectionVariables.set(\"token_admin\", data.token);",
+              "                pm.collectionVariables.set(\"token_admin_exp\", String(data.exp || (Math.floor(Date.now() / 1000) + 40)));",
+              "            }",
+              "        }",
+              "    });",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07. Entrenadores, Clases y Horarios (Admin API)",
+      "description": "CRUD de entrenadores, clases grupales y horarios semanales.",
+      "item": [
+        {
+          "name": "GET Listar Entrenadores",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{admin_base_url}}/entrenadores",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "entrenadores"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Crear Entrenador (201 Created)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{admin_base_url}}/entrenadores",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "entrenadores"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Entrenador Demo Postman\",\n  \"especialidad\": \"CrossFit y Fuerza\",\n  \"telefono\": \"+57 3150001122\",\n  \"correo\": \"entrenador.{{$timestamp}}@fitlife.example\",\n  \"activo\": \"1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 201\", () => {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "const res = pm.response.json();",
+                  "if (res.id) pm.collectionVariables.set(\"entrenador_id\", String(res.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT Actualizar Entrenador",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{admin_base_url}}/entrenadores/{{entrenador_id}}",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "entrenadores",
+                "{{entrenador_id}}"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Entrenador Demo Actualizado\",\n  \"especialidad\": \"Fuerza y Movilidad\",\n  \"telefono\": \"+57 3150001122\",\n  \"correo\": \"entrenador.upd.{{$timestamp}}@fitlife.example\",\n  \"activo\": \"1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Listar Clases",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{admin_base_url}}/clases",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "clases"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Crear Clase (201 Created)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{admin_base_url}}/clases",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "clases"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Clase Postman {{$timestamp}}\",\n  \"descripcion\": \"Sesión funcional de prueba\",\n  \"duracion_min\": \"45\",\n  \"cupo_maximo\": \"20\",\n  \"entrenador_id\": \"{{entrenador_id}}\",\n  \"activo\": \"1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 201\", () => {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "const res = pm.response.json();",
+                  "if (res.id) pm.collectionVariables.set(\"clase_id\", String(res.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT Actualizar Clase",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{admin_base_url}}/clases/{{clase_id}}",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "clases",
+                "{{clase_id}}"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Clase Postman Editada {{$timestamp}}\",\n  \"descripcion\": \"Sesión funcional actualizada\",\n  \"duracion_min\": \"50\",\n  \"cupo_maximo\": \"25\",\n  \"entrenador_id\": \"{{entrenador_id}}\",\n  \"activo\": \"1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Listar Horarios",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{admin_base_url}}/horarios",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "horarios"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Crear Horario (201 Created)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{admin_base_url}}/horarios",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "horarios"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clase_id\": \"{{clase_id}}\",\n  \"dia_semana\": \"1\",\n  \"hora_inicio\": \"10:00\",\n  \"hora_fin\": \"11:00\",\n  \"sala\": \"Sala Postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 201\", () => {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "const res = pm.response.json();",
+                  "if (res.id) pm.collectionVariables.set(\"horario_id\", String(res.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Horario Inválido - Hora Fin Menor que Inicio (422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{admin_base_url}}/horarios",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "horarios"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clase_id\": \"{{clase_id}}\",\n  \"dia_semana\": \"2\",\n  \"hora_inicio\": \"14:00\",\n  \"hora_fin\": \"13:00\",\n  \"sala\": \"Sala Error\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 422\", () => {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT Actualizar Horario",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{admin_base_url}}/horarios/{{horario_id}}",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "horarios",
+                "{{horario_id}}"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clase_id\": \"{{clase_id}}\",\n  \"dia_semana\": \"1\",\n  \"hora_inicio\": \"10:30\",\n  \"hora_fin\": \"11:30\",\n  \"sala\": \"Sala Principal\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE Eliminar Horario",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{admin_base_url}}/horarios/{{horario_id}}",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "horarios",
+                "{{horario_id}}"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE Eliminar Clase",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{admin_base_url}}/clases/{{clase_id}}",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "clases",
+                "{{clase_id}}"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE Eliminar Entrenador",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{admin_base_url}}/entrenadores/{{entrenador_id}}",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "entrenadores",
+                "{{entrenador_id}}"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Renueva automáticamente el JWT de admin si no existe o si ya expiró (límite 40s)",
+              "const token = pm.collectionVariables.get(\"token_admin\");",
+              "const exp = Number(pm.collectionVariables.get(\"token_admin_exp\") || 0);",
+              "const ahora = Math.floor(Date.now() / 1000);",
+              "if (!token || ahora >= exp - 2) {",
+              "    const baseUrl = pm.collectionVariables.get(\"admin_base_url\");",
+              "    const correo = pm.collectionVariables.get(\"admin_email\");",
+              "    const password = pm.collectionVariables.get(\"admin_password\");",
+              "    pm.sendRequest({",
+              "        url: `${baseUrl}/auth/login`,",
+              "        method: \"POST\",",
+              "        header: { \"Content-Type\": \"application/json\" },",
+              "        body: { mode: \"raw\", raw: JSON.stringify({ correo, password }) }",
+              "    }, (err, res) => {",
+              "        if (!err && res.code === 200) {",
+              "            const data = res.json();",
+              "            if (data && data.token) {",
+              "                pm.collectionVariables.set(\"token_admin\", data.token);",
+              "                pm.collectionVariables.set(\"token_admin_exp\", String(data.exp || (Math.floor(Date.now() / 1000) + 40)));",
+              "            }",
+              "        }",
+              "    });",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08. Pagos, Reservas y Asistencias (Admin API)",
+      "description": "CRUD de pagos, reservas de clases (con cálculo dinámico del día de semana) y asistencias.",
+      "item": [
+        {
+          "name": "GET Listar Pagos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{admin_base_url}}/pagos",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "pagos"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Registrar Pago (201 Created)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{admin_base_url}}/pagos",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "pagos"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario_id\": \"{{usuario_id}}\",\n  \"membresia_id\": \"\",\n  \"monto\": \"90000\",\n  \"metodo\": \"nequi\",\n  \"estado\": \"pagado\",\n  \"referencia\": \"POSTMAN-{{$timestamp}}\",\n  \"fecha_pago\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 201\", () => {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "const res = pm.response.json();",
+                  "if (res.id) pm.collectionVariables.set(\"pago_id\", String(res.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT Actualizar Pago",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{admin_base_url}}/pagos/{{pago_id}}",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "pagos",
+                "{{pago_id}}"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario_id\": \"{{usuario_id}}\",\n  \"membresia_id\": \"\",\n  \"monto\": \"95000\",\n  \"metodo\": \"transferencia\",\n  \"estado\": \"pagado\",\n  \"referencia\": \"POSTMAN-UPD-{{$timestamp}}\",\n  \"fecha_pago\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE Eliminar Pago",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{admin_base_url}}/pagos/{{pago_id}}",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "pagos",
+                "{{pago_id}}"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Listar Reservas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{admin_base_url}}/reservas",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "reservas"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Crear Reserva (201 Created)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{admin_base_url}}/reservas",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "reservas"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario_id\": \"{{usuario_id}}\",\n  \"horario_id\": \"{{horario_id}}\",\n  \"fecha\": \"{{horario_dia_fecha}}\",\n  \"estado\": \"reservada\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Obtiene un horario real y calcula la próxima fecha que coincide con su día de la semana",
+                  "const baseUrl = pm.collectionVariables.get(\"admin_base_url\");",
+                  "const token = pm.collectionVariables.get(\"token_admin\");",
+                  "pm.sendRequest({",
+                  "    url: `${baseUrl}/horarios?porPagina=10`,",
+                  "    method: \"GET\",",
+                  "    header: { \"Authorization\": `Bearer ${token}` }",
+                  "}, (err, res) => {",
+                  "    if (!err && res.code === 200) {",
+                  "        const filas = res.json().filas || [];",
+                  "        if (filas.length) {",
+                  "            const h = filas[0];",
+                  "            pm.collectionVariables.set(\"horario_id\", String(h.id));",
+                  "            const targetDow = Number(h.dia_semana); // 1=Lun .. 7=Dom",
+                  "            const d = new Date();",
+                  "            d.setUTCDate(d.getUTCDate() + 14); // 2 semanas adelante para evitar colisiones",
+                  "            const currentDow = d.getUTCDay() === 0 ? 7 : d.getUTCDay();",
+                  "            const diff = (targetDow - currentDow + 7) % 7;",
+                  "            d.setUTCDate(d.getUTCDate() + diff);",
+                  "            pm.collectionVariables.set(\"horario_dia_fecha\", d.toISOString().slice(0, 10));",
+                  "        }",
+                  "    }",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 201\", () => {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "const res = pm.response.json();",
+                  "if (res.id) pm.collectionVariables.set(\"reserva_id\", String(res.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT Actualizar Reserva (asistio)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{admin_base_url}}/reservas/{{reserva_id}}",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "reservas",
+                "{{reserva_id}}"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario_id\": \"{{usuario_id}}\",\n  \"horario_id\": \"{{horario_id}}\",\n  \"fecha\": \"{{horario_dia_fecha}}\",\n  \"estado\": \"asistio\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE Eliminar Reserva",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{admin_base_url}}/reservas/{{reserva_id}}",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "reservas",
+                "{{reserva_id}}"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Listar Asistencias",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{admin_base_url}}/asistencias",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "asistencias"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Registrar Asistencia (201 Created)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{admin_base_url}}/asistencias",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "asistencias"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario_id\": \"{{usuario_id}}\",\n  \"entrada\": \"\",\n  \"nota\": \"Ingreso prueba Postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 201\", () => {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "const res = pm.response.json();",
+                  "if (res.id) pm.collectionVariables.set(\"asistencia_id\", String(res.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT Actualizar Asistencia",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{admin_base_url}}/asistencias/{{asistencia_id}}",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "asistencias",
+                "{{asistencia_id}}"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario_id\": \"{{usuario_id}}\",\n  \"entrada\": \"\",\n  \"nota\": \"Nota actualizada Postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE Eliminar Asistencia",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{admin_base_url}}/asistencias/{{asistencia_id}}",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "asistencias",
+                "{{asistencia_id}}"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Renueva automáticamente el JWT de admin si no existe o si ya expiró (límite 40s)",
+              "const token = pm.collectionVariables.get(\"token_admin\");",
+              "const exp = Number(pm.collectionVariables.get(\"token_admin_exp\") || 0);",
+              "const ahora = Math.floor(Date.now() / 1000);",
+              "if (!token || ahora >= exp - 2) {",
+              "    const baseUrl = pm.collectionVariables.get(\"admin_base_url\");",
+              "    const correo = pm.collectionVariables.get(\"admin_email\");",
+              "    const password = pm.collectionVariables.get(\"admin_password\");",
+              "    pm.sendRequest({",
+              "        url: `${baseUrl}/auth/login`,",
+              "        method: \"POST\",",
+              "        header: { \"Content-Type\": \"application/json\" },",
+              "        body: { mode: \"raw\", raw: JSON.stringify({ correo, password }) }",
+              "    }, (err, res) => {",
+              "        if (!err && res.code === 200) {",
+              "            const data = res.json();",
+              "            if (data && data.token) {",
+              "                pm.collectionVariables.set(\"token_admin\", data.token);",
+              "                pm.collectionVariables.set(\"token_admin_exp\", String(data.exp || (Math.floor(Date.now() / 1000) + 40)));",
+              "            }",
+              "        }",
+              "    });",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09. Equipos, Progreso y Auditoría (Admin API)",
+      "description": "CRUD de equipos del gimnasio y consultas administrativas de medidas, metas y auditoría.",
+      "item": [
+        {
+          "name": "GET Listar Equipos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{admin_base_url}}/equipos",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "equipos"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Crear Equipo (201 Created)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{admin_base_url}}/equipos",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "equipos"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Máquina Remo Postman {{$timestamp}}\",\n  \"categoria\": \"cardio\",\n  \"descripcion\": \"Equipo creado desde pruebas de Postman\",\n  \"cantidad\": \"2\",\n  \"estado\": \"operativo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 201\", () => {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "const res = pm.response.json();",
+                  "if (res.id) pm.collectionVariables.set(\"equipo_id\", String(res.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT Actualizar Equipo",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{admin_base_url}}/equipos/{{equipo_id}}",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "equipos",
+                "{{equipo_id}}"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Máquina Remo Editada {{$timestamp}}\",\n  \"categoria\": \"cardio\",\n  \"descripcion\": \"En mantenimiento preventivo\",\n  \"cantidad\": \"2\",\n  \"estado\": \"mantenimiento\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE Eliminar Equipo",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{admin_base_url}}/equipos/{{equipo_id}}",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "equipos",
+                "{{equipo_id}}"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Listar Medidas Corporales (Admin - solo con consentimiento)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{admin_base_url}}/medidas",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "medidas"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Listar Metas de Miembros (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{admin_base_url}}/metas",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "metas"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET Listar Auditoría Admin",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{admin_base_url}}/auditoria",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "auditoria"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "pm.test(\"Auditoría registra acciones recientes\", () => pm.expect(pm.response.json().filas).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Crear Registro en Auditoría Prohibido (403 Forbidden)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{admin_base_url}}/auditoria",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "auditoria"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"accion\": \"forjada\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 403\", () => {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Renueva automáticamente el JWT de admin si no existe o si ya expiró (límite 40s)",
+              "const token = pm.collectionVariables.get(\"token_admin\");",
+              "const exp = Number(pm.collectionVariables.get(\"token_admin_exp\") || 0);",
+              "const ahora = Math.floor(Date.now() / 1000);",
+              "if (!token || ahora >= exp - 2) {",
+              "    const baseUrl = pm.collectionVariables.get(\"admin_base_url\");",
+              "    const correo = pm.collectionVariables.get(\"admin_email\");",
+              "    const password = pm.collectionVariables.get(\"admin_password\");",
+              "    pm.sendRequest({",
+              "        url: `${baseUrl}/auth/login`,",
+              "        method: \"POST\",",
+              "        header: { \"Content-Type\": \"application/json\" },",
+              "        body: { mode: \"raw\", raw: JSON.stringify({ correo, password }) }",
+              "    }, (err, res) => {",
+              "        if (!err && res.code === 200) {",
+              "            const data = res.json();",
+              "            if (data && data.token) {",
+              "                pm.collectionVariables.set(\"token_admin\", data.token);",
+              "                pm.collectionVariables.set(\"token_admin_exp\", String(data.exp || (Math.floor(Date.now() / 1000) + 40)));",
+              "            }",
+              "        }",
+              "    });",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10. Seguridad JWT (40s) y Errores 401 / 403 / 404",
+      "description": "Pruebas explícitas de autenticación y autorización sin renovación automática. Para probar la expiración real de 40s: ejecuta un Login, espera 41 segundos y corre las solicitudes de \"Prueba Expiración 40s\".",
+      "item": [
+        {
+          "name": "PHP - Sin Token Authorization (401 Unauthorized)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{php_base_url}}/miembro/perfil.php",
+              "host": [
+                "{{php_base_url}}"
+              ],
+              "path": [
+                "miembro",
+                "perfil.php"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 401\", () => {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "pm.test(\"Devuelve 401 Unauthorized con TOKEN_MISSING\", () => {",
+                  "    const res = pm.response.json();",
+                  "    pm.expect(res.error).to.eql(\"Unauthorized\");",
+                  "    pm.expect(res.code).to.eql(\"TOKEN_MISSING\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PHP - Token JWT Inválido / Manipulado (401 Unauthorized)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjF9.firma_invalida"
+              }
+            ],
+            "url": {
+              "raw": "{{php_base_url}}/miembro/perfil.php",
+              "host": [
+                "{{php_base_url}}"
+              ],
+              "path": [
+                "miembro",
+                "perfil.php"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 401\", () => {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "pm.test(\"Devuelve 401 Unauthorized con TOKEN_INVALID\", () => {",
+                  "    const res = pm.response.json();",
+                  "    pm.expect(res.error).to.eql(\"Unauthorized\");",
+                  "    pm.expect(res.code).to.eql(\"TOKEN_INVALID\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin - Sin Token Authorization (401 Unauthorized)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{admin_base_url}}/usuarios",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 401\", () => {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "pm.test(\"Devuelve 401 Unauthorized con TOKEN_MISSING\", () => {",
+                  "    const res = pm.response.json();",
+                  "    pm.expect(res.error).to.eql(\"Unauthorized\");",
+                  "    pm.expect(res.code).to.eql(\"TOKEN_MISSING\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin - Token JWT Inválido / Manipulado (401 Unauthorized)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjF9.firma_invalida"
+              }
+            ],
+            "url": {
+              "raw": "{{admin_base_url}}/planes",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "planes"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 401\", () => {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "pm.test(\"Devuelve 401 Unauthorized con TOKEN_INVALID\", () => {",
+                  "    const res = pm.response.json();",
+                  "    pm.expect(res.error).to.eql(\"Unauthorized\");",
+                  "    pm.expect(res.code).to.eql(\"TOKEN_INVALID\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin - Rol Miembro en Ruta Admin (403 Forbidden)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{admin_base_url}}/usuarios",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_miembro_node}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Asegura un token de miembro vigente para verificar estrictamente 403 Forbidden",
+                  "const token = pm.collectionVariables.get(\"token_miembro_node\");",
+                  "const exp = Number(pm.collectionVariables.get(\"token_miembro_node_exp\") || 0);",
+                  "const ahora = Math.floor(Date.now() / 1000);",
+                  "if (!token || ahora >= exp - 2) {",
+                  "    const baseUrl = pm.collectionVariables.get(\"admin_base_url\");",
+                  "    pm.sendRequest({",
+                  "        url: `${baseUrl}/auth/login`,",
+                  "        method: \"POST\",",
+                  "        header: { \"Content-Type\": \"application/json\" },",
+                  "        body: { mode: \"raw\", raw: JSON.stringify({ correo: pm.collectionVariables.get(\"member_email\"), password: pm.collectionVariables.get(\"member_password\") }) }",
+                  "    }, (err, res) => {",
+                  "        if (!err && res.code === 200) {",
+                  "            const data = res.json();",
+                  "            if (data && data.token) {",
+                  "                pm.collectionVariables.set(\"token_miembro_node\", data.token);",
+                  "                pm.collectionVariables.set(\"token_miembro_node_exp\", String(data.exp || (Math.floor(Date.now() / 1000) + 40)));",
+                  "            }",
+                  "        }",
+                  "    });",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 403\", () => {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "pm.test(\"Devuelve 403 Forbidden por rol insuficiente\", () => {",
+                  "    const res = pm.response.json();",
+                  "    pm.expect(res.error).to.eql(\"Forbidden\");",
+                  "    pm.expect(res.code).to.eql(\"FORBIDDEN\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin - Recurso Inexistente (404 Not Found)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{admin_base_url}}/planes/9999999",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "planes",
+                "9999999"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Renueva automáticamente el JWT de admin si no existe o si ya expiró (límite 40s)",
+                  "const token = pm.collectionVariables.get(\"token_admin\");",
+                  "const exp = Number(pm.collectionVariables.get(\"token_admin_exp\") || 0);",
+                  "const ahora = Math.floor(Date.now() / 1000);",
+                  "if (!token || ahora >= exp - 2) {",
+                  "    const baseUrl = pm.collectionVariables.get(\"admin_base_url\");",
+                  "    const correo = pm.collectionVariables.get(\"admin_email\");",
+                  "    const password = pm.collectionVariables.get(\"admin_password\");",
+                  "    pm.sendRequest({",
+                  "        url: `${baseUrl}/auth/login`,",
+                  "        method: \"POST\",",
+                  "        header: { \"Content-Type\": \"application/json\" },",
+                  "        body: { mode: \"raw\", raw: JSON.stringify({ correo, password }) }",
+                  "    }, (err, res) => {",
+                  "        if (!err && res.code === 200) {",
+                  "            const data = res.json();",
+                  "            if (data && data.token) {",
+                  "                pm.collectionVariables.set(\"token_admin\", data.token);",
+                  "                pm.collectionVariables.set(\"token_admin_exp\", String(data.exp || (Math.floor(Date.now() / 1000) + 40)));",
+                  "            }",
+                  "        }",
+                  "    });",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 404\", () => {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "pm.test(\"Devuelve 404 Not Found\", () => pm.expect(pm.response.json().error).to.eql(\"Not Found\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin - Prueba Expiración 40s (401 TOKEN_EXPIRED si pasaron >40s)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{admin_base_url}}/auth/me",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Devuelve 401 TOKEN_EXPIRED tras 40s (o 200 si aún está dentro de los 40s)\", () => {",
+                  "    const res = pm.response.json();",
+                  "    if (pm.response.code === 401) {",
+                  "        pm.expect(res.error).to.eql(\"Unauthorized\");",
+                  "        pm.expect(res.code).to.eql(\"TOKEN_EXPIRED\");",
+                  "    } else {",
+                  "        pm.expect(pm.response.code).to.eql(200);",
+                  "        pm.expect(res.segundos_restantes).to.be.at.most(40);",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PHP - Prueba Expiración 40s (401 TOKEN_EXPIRED si pasaron >40s)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{php_base_url}}/miembro/perfil.php",
+              "host": [
+                "{{php_base_url}}"
+              ],
+              "path": [
+                "miembro",
+                "perfil.php"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_miembro}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Devuelve 401 TOKEN_EXPIRED tras 40s (o 200 si aún está dentro de los 40s)\", () => {",
+                  "    const res = pm.response.json();",
+                  "    if (pm.response.code === 401) {",
+                  "        pm.expect(res.error).to.eql(\"Unauthorized\");",
+                  "        pm.expect(res.code).to.eql(\"TOKEN_EXPIRED\");",
+                  "    } else {",
+                  "        pm.expect(pm.response.code).to.eql(200);",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Renovación Automática Post-Expiración (Auto-Login JWT)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{admin_base_url}}/dashboard",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "dashboard"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Renueva automáticamente el JWT de admin si no existe o si ya expiró (límite 40s)",
+                  "const token = pm.collectionVariables.get(\"token_admin\");",
+                  "const exp = Number(pm.collectionVariables.get(\"token_admin_exp\") || 0);",
+                  "const ahora = Math.floor(Date.now() / 1000);",
+                  "if (!token || ahora >= exp - 2) {",
+                  "    const baseUrl = pm.collectionVariables.get(\"admin_base_url\");",
+                  "    const correo = pm.collectionVariables.get(\"admin_email\");",
+                  "    const password = pm.collectionVariables.get(\"admin_password\");",
+                  "    pm.sendRequest({",
+                  "        url: `${baseUrl}/auth/login`,",
+                  "        method: \"POST\",",
+                  "        header: { \"Content-Type\": \"application/json\" },",
+                  "        body: { mode: \"raw\", raw: JSON.stringify({ correo, password }) }",
+                  "    }, (err, res) => {",
+                  "        if (!err && res.code === 200) {",
+                  "            const data = res.json();",
+                  "            if (data && data.token) {",
+                  "                pm.collectionVariables.set(\"token_admin\", data.token);",
+                  "                pm.collectionVariables.set(\"token_admin_exp\", String(data.exp || (Math.floor(Date.now() / 1000) + 40)));",
+                  "            }",
+                  "        }",
+                  "    });",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "pm.test(\"Renueva el JWT automáticamente si expiró y accede al dashboard\", () => {",
+                  "    pm.expect(pm.response.json().ok).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST Logout Admin JWT",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{admin_base_url}}/auth/logout",
+              "host": [
+                "{{admin_base_url}}"
+              ],
+              "path": [
+                "auth",
+                "logout"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Renueva automáticamente el JWT de admin si no existe o si ya expiró (límite 40s)",
+                  "const token = pm.collectionVariables.get(\"token_admin\");",
+                  "const exp = Number(pm.collectionVariables.get(\"token_admin_exp\") || 0);",
+                  "const ahora = Math.floor(Date.now() / 1000);",
+                  "if (!token || ahora >= exp - 2) {",
+                  "    const baseUrl = pm.collectionVariables.get(\"admin_base_url\");",
+                  "    const correo = pm.collectionVariables.get(\"admin_email\");",
+                  "    const password = pm.collectionVariables.get(\"admin_password\");",
+                  "    pm.sendRequest({",
+                  "        url: `${baseUrl}/auth/login`,",
+                  "        method: \"POST\",",
+                  "        header: { \"Content-Type\": \"application/json\" },",
+                  "        body: { mode: \"raw\", raw: JSON.stringify({ correo, password }) }",
+                  "    }, (err, res) => {",
+                  "        if (!err && res.code === 200) {",
+                  "            const data = res.json();",
+                  "            if (data && data.token) {",
+                  "                pm.collectionVariables.set(\"token_admin\", data.token);",
+                  "                pm.collectionVariables.set(\"token_admin_exp\", String(data.exp || (Math.floor(Date.now() / 1000) + 40)));",
+                  "            }",
+                  "        }",
+                  "    });",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP esperado: 200\", () => {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"La respuesta es JSON válido\", () => {",
+                  "    pm.response.to.be.json;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
